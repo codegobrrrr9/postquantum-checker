@@ -5,7 +5,7 @@ description: Check a public domain for post-quantum readiness and say what to ch
 
 # pq-checkup
 
-1. Needs Node 24+. Run `node bin/pq-checkup.js check <domain> --json` in this repo (or `npx github:codegobrrrr9/pq-checkup check <domain> --json`).
+1. Needs Node 24+. Run `node bin/pq-checkup.js check <domain> --json` in this repo (or `npx github:codegobrrrr9/postquantum-checker check <domain> --json`).
 2. Report: the grade and `grade.why`; findings in the order given (urgent, warn, plan ahead, info); the recipe `summary` and `steps`, with its sources and dates; the `notChecked` list.
 3. Say what you cannot know. If the grade is `not-checked` or "inconclusive", say it could not be read; never turn it into "not supported". Certificates and signing keys are "plan ahead", not failures.
 4. Recipes marked `verified: false` have no confirmed source for the steps: say so.
