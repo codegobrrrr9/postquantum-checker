@@ -58,6 +58,9 @@ test('middlebox that resets large ClientHellos: marked fragile', { skip: !pq && 
   try {
     const r = await run(m.port);
     assert.equal(r.tls.fragile, true);
+    assert.equal(r.grade.grade, 'not-checked');
+    assert.equal(r.grade.label, 'inconclusive');
+    assert.ok(!r.findings.some(f => f.id === 'no-pq-kex'), 'a reset is not a negative');
     assert.equal(r.tls.groups.X25519MLKEM768.status, 'broken');
     assert.equal(r.tls.groups.X25519.status, 'accepted');
     assert.ok(r.findings.some(f => f.id === 'fragile'));

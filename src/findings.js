@@ -5,6 +5,9 @@
 export function grade(tls) {
   if (!tls || !tls.reached) return { grade: 'D', label: 'could not connect', why: 'No TLS handshake completed.' };
   if (!tls.pqChecked) return { grade: 'not-checked', label: 'not checked', why: 'The checker could not offer a post-quantum group from this runtime, so it cannot say.' };
+  // a hybrid offer that was reset or timed out is not a "no": the server may support it while something on the path breaks it (rule 1)
+  const brokenHybrid = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024'].some(g => tls.groups && tls.groups[g] && tls.groups[g].status === 'broken');
+  if (!tls.hybrid.length && brokenHybrid) return { grade: 'not-checked', label: 'inconclusive', why: 'The post-quantum handshake was reset or timed out, so the result could not be read. The server may support it while something on the path breaks it.' };
   if (tls.hybrid.length) return { grade: 'A', label: 'post-quantum key exchange', why: `Negotiated ${tls.hybrid.join(', ')}.` };
   if (tls.tls13) return { grade: 'B', label: 'classical only', why: 'TLS 1.3 works but no post-quantum group was accepted.' };
   return { grade: 'C', label: 'old TLS', why: 'TLS 1.3 was not negotiated, so no post-quantum key exchange is possible.' };
@@ -15,6 +18,7 @@ export function findings({ tls, cert, jwks }) {
   const add = (urgency, id, title, detail) => out.push({ urgency, id, title, detail });
   if (!tls || !tls.reached) { add('info', 'unreachable', 'Could not complete a TLS handshake on port 443', 'Nothing else could be checked.'); return out; }
   if (!tls.pqChecked) add('info', 'pq-not-checked', 'Post-quantum groups were not checked', 'This runtime cannot offer X25519MLKEM768, so the result says nothing about the server.');
+  else if (!tls.hybrid.length && grade(tls).grade === 'not-checked') add('warn', 'inconclusive', 'Post-quantum handshake could not be read', 'The connection was reset or timed out when a post-quantum group was offered, so this checker cannot say whether the server supports it.');
   else if (!tls.hybrid.length) {
     if (!tls.tls13) add('urgent', 'no-tls13', 'No TLS 1.3', 'Hybrid post-quantum groups need TLS 1.3. Traffic recorded today can be decrypted later if the key exchange is classical.');
     else add('urgent', 'no-pq-kex', 'No post-quantum key exchange', 'Only classical groups were accepted. Traffic recorded today can be decrypted later by a future quantum computer ("harvest now, decrypt later").');
