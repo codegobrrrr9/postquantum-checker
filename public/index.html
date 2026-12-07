@@ -115,10 +115,19 @@ $('f').addEventListener('submit', async (e) => {
   const host = $('host').value.trim(); if (!host) return;
   main.classList.add('has-result');
   $('go').disabled = true; out.replaceChildren(el('p', 'muted', 'Checking ' + host + ' ...'));
+  const noServer = () => {
+    out.replaceChildren(el('p', 'err', 'This page has no checker behind it.'));
+    const how = el('p', 'muted'); how.style.textAlign = 'center';
+    how.append('The checker runs on a server and cannot work from a saved file. In the project folder run ', el('code', null, 'npm start'), ' and open http://localhost:3000.');
+    out.append(how);
+  };
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') { noServer(); $('go').disabled = false; return; }
   try {
     const res = await fetch('/api/check?host=' + encodeURIComponent(host));
-    render(await res.json());
-  } catch { out.replaceChildren(el('p', 'err', 'Could not reach the checker. Try again in a minute.')); }
+    let data = null;
+    try { data = await res.json(); } catch { /* not JSON: this host has no /api/check */ }
+    if (data && typeof data.ok === 'boolean') render(data); else noServer();
+  } catch { out.replaceChildren(el('p', 'err', 'Could not reach the checker. If you are running it locally, check that npm start is still running.')); }
   $('go').disabled = false;
 });
 </script>

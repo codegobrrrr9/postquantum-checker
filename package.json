@@ -3,10 +3,29 @@
   "version": "0.1.0",
   "description": "A free post-quantum checkup for a domain: does its TLS negotiate a post-quantum key exchange, what do its certificates and signing keys look like, and exactly what to change next. Zero dependencies.",
   "type": "module",
-  "bin": { "pq-checkup": "./bin/pq-checkup.js" },
-  "scripts": { "test": "node --test tests/*.test.js" },
-  "repository": { "type": "git", "url": "https://github.com/codegobrrrr9/postquantum-checker" },
-  "keywords": ["post-quantum", "pqc", "ml-kem", "tls", "x25519mlkem768", "crypto-agility", "nist", "quantum-safe"],
+  "bin": {
+    "pq-checkup": "./bin/pq-checkup.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node scripts/dev.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codegobrrrr9/postquantum-checker"
+  },
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "ml-kem",
+    "tls",
+    "x25519mlkem768",
+    "crypto-agility",
+    "nist",
+    "quantum-safe"
+  ],
   "license": "MIT",
-  "engines": { "node": ">=24" }
+  "engines": {
+    "node": ">=24"
+  }
 }

@@ -38,7 +38,7 @@ A server that connects to names people type is an SSRF risk, so: plain public do
 node bin/pq-checkup.js check example.com [--json]
 node bin/pq-checkup.js check localhost --allow-private --port 8443   # your own server, from your own machine only
 npm test
-node scripts/dev.js      # page + API on http://localhost:3000
+npm start               # page + API on http://localhost:3000 (the page does not work opened as a plain file)
 ```
 
 `GET /api/check?host=example.com` returns the same JSON as `--json`. `public/index.html` is the page; `vercel.json` carries the headers.
