@@ -6,7 +6,7 @@ import { probeTls } from './probes/tls.js';
 import { analyseChain } from './probes/cert.js';
 import { probeJwks } from './probes/jwks.js';
 import { probeFingerprint } from './probes/fingerprint.js';
-import { grade, findings } from './findings.js';
+import { grade, verdict, findings } from './findings.js';
 import { recipeFor } from '../recipes/recipes.js';
 
 const DEADLINE_MS = 11000;
@@ -44,6 +44,7 @@ export async function check(input, opts = {}) {
     ok: true,
     host: v.host,
     grade: g,
+    verdict: verdict(g),
     findings: findings({ tls: tlsR, cert, jwks: jwksR }),
     tls: { tls13: tlsR.tls13, tls12: tlsR.tls12, groups: tlsR.groups, hybrid: tlsR.hybrid, fragile: tlsR.fragile, alpn: tlsR.alpn || null },
     certificates: cert.certs,

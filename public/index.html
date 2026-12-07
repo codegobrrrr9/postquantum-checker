@@ -3,75 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Post-quantum checker</title>
-<meta name="description" content="Check a domain for post-quantum TLS key exchange and see what to change for its stack.">
+<title>Post-quantum checker: is your domain post-quantum?</title>
+<meta name="description" content="Free check of whether a domain uses post-quantum TLS key exchange, with the next step for its stack.">
 <style>
 :root{color-scheme:light;--bg:#f3f5f7;--fg:#20272b;--muted:#68727b;--faint:#8a949b;--line:#dce1e5;--card:#fff;--p1:#6C43C2;--p2:#8B3CC0;--p3:#C739C3;--grad:linear-gradient(110deg,#6C43C2 0%,#8B3CC0 50%,#C739C3 100%);--tint:#f1ebfa;--tint2:#e6dcf8;--amber:#b45309;--red:#b91c1c;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-html{overflow-x:clip}
-body{margin:0;min-height:100vh;position:relative;overflow-x:hidden;background:var(--bg);color:var(--fg);font:16px/1.55 Arial,Helvetica,sans-serif}
-body::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--p1) 25%,var(--p2) 50%,var(--p3) 75%,transparent);z-index:3}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;position:relative;min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--fg);font:16px/1.55 Arial,Helvetica,sans-serif}
+body::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--p1) 25%,var(--p2) 50%,var(--p3) 75%,transparent);z-index:20}
 body::after{content:"";position:absolute;top:-180px;left:50%;width:1100px;max-width:140vw;height:620px;transform:translateX(-50%);background:radial-gradient(at 30% 40%,rgba(108,67,194,.11),transparent 60%),radial-gradient(at 70% 45%,rgba(199,57,195,.094),transparent 60%),radial-gradient(at 50% 30%,rgba(139,60,192,.07),transparent 65%);pointer-events:none;z-index:0}
-main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px 72px}
-main.has-result{justify-content:flex-start;padding-top:12vh}
+a{color:var(--p1)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--p2);outline-offset:3px}
+code{font:.9em var(--mono);background:var(--tint);padding:1px 5px;border-radius:4px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,40px);background:rgba(243,245,247,.82);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:1.05rem;letter-spacing:-.2px}
+.brand svg{width:30px;height:30px}
+.links{display:flex;gap:6px}
+.links a{color:var(--muted);text-decoration:none;font-size:.92rem;padding:8px 12px;border-radius:9px}
+.links a:hover{color:var(--p1);background:var(--tint)}
+
+/* hero */
+.hero{position:relative;z-index:1;min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px 96px}
+.hero.has-result{justify-content:flex-start;padding-top:7vh;min-height:0;padding-bottom:64px}
+h1{margin:0 0 28px;text-align:center;font-size:clamp(2.3rem,6.2vw,3.6rem);line-height:1.08;font-weight:800;letter-spacing:-1.5px}
 form{width:100%;max-width:640px}
 label.bar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #cfd6dc;border-radius:14px;padding:9px 9px 9px 20px;box-shadow:0 0 0 5px rgba(255,255,255,.53),0 18px 55px rgba(42,29,68,.07)}
 label.bar:focus-within{border-color:var(--p2);box-shadow:0 0 0 5px var(--tint),0 18px 55px rgba(42,29,68,.09)}
 label.bar svg{flex:none;color:var(--faint)}
-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--fg);padding:8px 0}
+input{flex:1;min-width:0;border:0;outline:0!important;background:transparent;font:inherit;font-size:17px;color:var(--fg);padding:8px 0}
 input::placeholder{color:var(--faint)}
-button{flex:none;height:46px;padding:0 20px;border:0;border-radius:9px;background:var(--grad);color:#fff;font:600 13.5px Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 6px 18px rgba(139,60,192,.2);transition:transform .2s,box-shadow .2s}
-button:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(139,60,192,.27)}
-button:disabled{opacity:.6;cursor:wait;transform:none}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--p2);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;border:0;border-radius:9px;background:var(--grad);color:#fff;font:600 13.5px Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none;box-shadow:0 6px 18px rgba(139,60,192,.2);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(139,60,192,.27)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:var(--card);color:var(--fg);border:1px solid #cfd6dc;box-shadow:0 6px 18px rgba(42,29,68,.08)}
+.btn.ghost:hover{border-color:var(--p2);color:var(--p1)}
+.btn svg{width:18px;height:18px;fill:currentColor}
 .hint{margin:14px 0 0;text-align:right;font:11.5px var(--mono);color:var(--faint)}
 kbd{font:11px var(--mono);padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card);color:var(--muted)}
+.gh-fixed{position:fixed;right:22px;bottom:20px;z-index:9}
+
+/* result */
 #out{width:100%;max-width:640px;margin-top:34px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 14px}
-.grade{display:flex;gap:16px;align-items:center}
-.badge{flex:none;min-width:58px;height:58px;padding:0 10px;border-radius:12px;display:grid;place-items:center;font-size:1.6rem;color:#fff;background:#8a949b}
-.badge.A{background:var(--grad)}.badge.B,.badge.C{background:var(--amber)}.badge.D{background:var(--red)}
-.badge.nc{font:600 11px var(--mono);letter-spacing:.8px;text-transform:uppercase;text-align:center;line-height:1.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 14px}
 .eyebrow{font:11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+.verdict{text-align:center;padding:30px 22px 28px}
+.answer{margin:2px 0 6px;font-size:clamp(4rem,16vw,6.5rem);line-height:1;font-weight:800;letter-spacing:-3px}
+.answer.yes{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.answer.no{color:var(--amber)}
+.answer.unknown{color:var(--faint);font-size:clamp(2.6rem,10vw,4rem);letter-spacing:-1.5px}
+.verdict .dom{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.verdict p{margin:8px auto 0;max-width:46ch;color:var(--muted)}
+h2{font-size:1.1rem;font-weight:700;margin:0 0 6px}
+.muted{margin:5px 0 0;color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
+ol{padding-left:20px;margin:10px 0}li{margin:7px 0}
+.src{font-size:.86rem;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+details.card summary,details.faq summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details.card summary{font:11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--faint)}
+details.card[open] summary{margin-bottom:12px}
 .f{padding:12px 0;border-top:1px solid #edf0f2}.f:first-of-type{border-top:0;padding-top:0}
 .tag{display:inline-block;font:600 10.5px var(--mono);letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-right:8px;background:var(--tint);color:var(--p1)}
 .tag.urgent{background:#fdecec;color:var(--red)}.tag.warn{background:#fdf3e4;color:var(--amber)}.tag.info{background:#eef1f3;color:var(--muted)}
-.f p,.muted,.src{overflow-wrap:anywhere}
-.f p,.muted{margin:5px 0 0;color:var(--muted);font-size:.94rem}
-h2{font-size:1.05rem;font-weight:700;margin:0 0 6px}
-ol{padding-left:20px;margin:10px 0}li{margin:7px 0}
-code{font:.9em var(--mono);background:var(--tint);padding:1px 5px;border-radius:4px}
-.src{font-size:.86rem;color:var(--muted);margin-top:6px}
-a{color:var(--p1)}
-details summary{cursor:pointer;font:11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);list-style:none}
-details summary::-webkit-details-marker{display:none}
-details[open] summary{margin-bottom:10px}
+.sub{font:11px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin:16px 0 4px}
 .err{color:var(--red);text-align:center;margin:0}
 .limits{font-size:.84rem;color:var(--faint);text-align:center;margin:18px 6px 0}
-footer{position:fixed;right:22px;bottom:18px;z-index:1;font:11.5px var(--mono)}
-main.has-result footer{position:static;align-self:flex-end;margin-top:36px}
-footer a{color:var(--faint);text-decoration:none}footer a:hover{color:var(--p1)}
-@media (max-width:480px){label.bar{padding-left:14px;gap:8px}button{padding:0 14px}input{font-size:16px}main.has-result{padding-top:7vh}}
-@media (prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
+
+/* info sections */
+section.info{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:72px 22px 0;scroll-margin-top:64px}
+section.info h2{font-size:1.7rem;letter-spacing:-.6px;margin:0 0 14px}
+section.info p{color:var(--muted);margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--grad);color:#fff;font-size:.9rem;margin-bottom:10px}
+.step h3{margin:0 0 4px;font-size:1rem}.step p{margin:0;font-size:.93rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two .card{margin:0}.two h3{margin:0 0 8px;font-size:1rem}.two ul{margin:0;padding-left:18px;color:var(--muted);font-size:.94rem}.two li{margin:6px 0}
+.proof{background:var(--tint);border:1px solid var(--tint2);border-radius:14px;padding:16px 20px;color:var(--fg);font-size:.95rem;margin-top:14px}
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 10px}
+details.faq summary{font-weight:700;display:flex;justify-content:space-between;gap:12px}
+details.faq summary::after{content:"+";color:var(--p1);font-weight:400;font-size:1.3rem;line-height:1}
+details.faq[open] summary::after{content:"\2212"}
+details.faq p{margin:10px 0 0;font-size:.95rem}
+
+/* footer */
+footer{position:relative;z-index:1;margin-top:88px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+.foot{max-width:1000px;margin:0 auto;padding:36px 22px 40px;display:grid;grid-template-columns:1.4fr 1fr auto;gap:28px;align-items:start}
+.foot p{margin:8px 0 0;color:var(--muted);font-size:.88rem;max-width:44ch}
+.foot h4{margin:0 0 10px;font:11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);font-weight:400}
+.foot ul{list-style:none;margin:0;padding:0}.foot li{margin:7px 0}.foot li a{color:var(--muted);text-decoration:none;font-size:.92rem}.foot li a:hover{color:var(--p1)}
+.legal{max-width:1000px;margin:0 auto;padding:0 22px 28px;color:var(--faint);font-size:.8rem}
+
+@media (max-width:760px){
+  .links a{padding:8px 8px;font-size:.86rem}
+  .steps,.two{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr}
+  .gh-fixed{display:none}
+  .hero.has-result{padding-top:5vh}
+}
+@media (max-width:480px){
+  .brand span{font-size:.95rem}
+  .links a:nth-child(3){display:none}
+  label.bar{padding-left:14px;gap:8px}.btn{padding:0 14px}input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}}
 </style>
 </head>
 <body>
-<main id="main">
-  <form id="f" autocomplete="off" role="search">
-    <label class="bar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="host" name="host" type="text" inputmode="url" placeholder="Enter a domain, e.g. example.com" aria-label="Domain name" autocapitalize="none" spellcheck="false" required>
-      <button id="go" type="submit">Check</button>
-    </label>
-    <p class="hint">Press <kbd>/</kbd> to search</p>
-  </form>
-  <div id="out" aria-live="polite"></div>
-  <footer><a href="https://github.com/codegobrrrr9/postquantum-checker">github</a></footer>
+<nav aria-label="Site">
+  <a class="brand" href="#top" aria-label="Post-quantum checker, home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6C43C2"/><stop offset=".5" stop-color="#8B3CC0"/><stop offset="1" stop-color="#C739C3"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><rect x="18" y="29" width="28" height="19" rx="4" fill="#fff"/><path d="M23 29v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="38.5" r="3" fill="#8B3CC0"/></svg>
+    <span id="name">Post-quantum checker</span>
+  </a>
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#checks">What it checks</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+
+<main id="top">
+  <div class="hero" id="hero">
+    <h1>Are you safe?</h1>
+    <form id="f" autocomplete="off" role="search">
+      <label class="bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="host" name="host" type="text" inputmode="url" placeholder="Enter a domain, e.g. example.com" aria-label="Domain name" autocapitalize="none" spellcheck="false" required>
+        <button id="go" class="btn" type="submit">Check</button>
+      </label>
+      <p class="hint">Press <kbd>/</kbd> to search</p>
+    </form>
+    <div id="out" aria-live="polite"></div>
+  </div>
+
+  <section class="info" id="about">
+    <h2>What this is</h2>
+    <p>A free tool that tells you whether a website's connections are protected against future quantum computers, and what to change if they are not. Enter a domain and you get a yes or no, then the next step for the stack it runs on.</p>
+    <p>Someone can record encrypted traffic today and decrypt it later, once a powerful enough quantum computer exists. A post-quantum key exchange closes that gap for new connections. In our test of 50 well-known domains, 39 already use it. Nothing here claims that anything is broken today.</p>
+  </section>
+
+  <section class="info" id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>You enter a domain</h3><p>Any public website name. Addresses, ports and private names are refused.</p></div>
+      <div class="step"><b>2</b><h3>We connect and test</h3><p>We offer each key-exchange group on its own, so a completed connection proves which one the server accepts.</p></div>
+      <div class="step"><b>3</b><h3>You get the next step</h3><p>A yes or no, then what to change for the CDN or server the site runs on, with sources.</p></div>
+    </div>
+  </section>
+
+  <section class="info" id="checks">
+    <h2>What it checks</h2>
+    <div class="two">
+      <div class="card"><h3>Checked</h3><ul>
+        <li>Post-quantum key exchange (the urgent part)</li>
+        <li>Whether the large post-quantum handshake breaks the connection</li>
+        <li>Certificate key type and expiry</li>
+        <li>Published signing algorithms</li>
+        <li>Which CDN or server answers</li>
+      </ul></div>
+      <div class="card"><h3>Not checked</h3><ul>
+        <li>Other ports, such as SSH and mail</li>
+        <li>What a CDN does behind its edge</li>
+        <li>Results from more than one location</li>
+        <li>Whether a certificate authority offers post-quantum certificates</li>
+      </ul></div>
+    </div>
+    <p style="margin-top:16px">The yes or no covers the key exchange only. Certificates and signatures are shown as things to plan for, because public post-quantum certificates are not available yet. NIST plans to deprecate RSA-2048 and P-256 after 2030 and disallow them after 2035 (<a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf" rel="noopener noreferrer">NIST IR 8547</a>).</p>
+    <div class="proof">On 50 public domains this checker matched <code>openssl</code> on 190 of 190 comparable handshakes. The independent Cloudflare Radar cross-check has not been done yet. <a href="https://github.com/codegobrrrr9/postquantum-checker/blob/main/benchmarks/results.first.md" rel="noopener noreferrer">Read the benchmark</a>.</div>
+  </section>
+
+  <section class="info" id="faq">
+    <h2>Questions</h2>
+    <details class="faq"><summary>What does post-quantum mean?</summary><p>Today's encryption relies on maths problems that a large quantum computer could solve. Post-quantum methods use different problems that are believed to hold up. For web connections the common choice is a hybrid that combines the classical X25519 method with ML-KEM, written X25519MLKEM768.</p></details>
+    <details class="faq"><summary>What does NO mean for me?</summary><p>The site only accepts classical key exchange. Nothing is broken today, but traffic recorded now could be read later. The next step shows what to change for the CDN or server it runs on.</p></details>
+    <details class="faq"><summary>Why does it sometimes say it can't tell?</summary><p>If the connection is reset or times out when a post-quantum handshake is offered, the server may support it while something on the path breaks it. We say "can't tell" instead of guessing a no.</p></details>
+    <details class="faq"><summary>Are the domains I check logged?</summary><p>No. Domains are not logged or stored. A short in-memory cache and a rate limit keep the service from being abused.</p></details>
+    <details class="faq"><summary>Is it free and open source?</summary><p>Yes, free to use and MIT licensed. The code, the tests and the benchmark are on <a href="https://github.com/codegobrrrr9/postquantum-checker" rel="noopener noreferrer">GitHub</a>, and the command line version runs on your own machine.</p></details>
+  </section>
 </main>
+
+<a class="btn ghost gh-fixed" href="https://github.com/codegobrrrr9/postquantum-checker" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+
+<footer>
+  <div class="foot">
+    <div><a class="brand" href="#top"><span>Post-quantum checker</span></a><p>A free check of whether a domain uses post-quantum key exchange, with the next step for its stack.</p></div>
+    <div><h4>Page</h4><ul><li><a href="#how">How it works</a></li><li><a href="#checks">What it checks</a></li><li><a href="#faq">FAQ</a></li><li><a href="https://github.com/codegobrrrr9/postquantum-checker/blob/main/benchmarks/results.first.md" rel="noopener noreferrer">Benchmark</a></li></ul></div>
+    <div><a class="btn ghost" href="https://github.com/codegobrrrr9/postquantum-checker" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a></div>
+  </div>
+  <div class="legal">Free and open source, MIT licence. Domains you check are not logged or stored. Results are a snapshot from one location, not a security audit.</div>
+</footer>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const out = $('out'), main = $('main');
+const out = $('out'), hero = $('hero');
 
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && document.activeElement !== $('host') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); $('host').focus(); }
@@ -80,40 +206,53 @@ document.addEventListener('keydown', (e) => {
 function render(r) {
   out.replaceChildren();
   if (!r.ok) { out.append(el('p', 'err', r.error || 'Something went wrong.')); return; }
-  const known = ['A', 'B', 'C', 'D'].includes(r.grade.grade);
-  const g = el('div', 'card grade');
-  const gt = el('div'); gt.append(el('strong', null, r.host + ': ' + r.grade.label), el('div', 'muted', r.grade.why));
-  g.append(el('div', 'badge ' + (known ? r.grade.grade : 'nc'), known ? r.grade.grade : 'not checked'), gt); out.append(g);
+  const a = r.verdict.answer;
 
-  const fc = el('div', 'card'); fc.append(el('p', 'eyebrow', 'Findings, most urgent first'));
+  // 1. the answer
+  const v = el('div', 'card verdict');
+  v.append(el('p', 'eyebrow', 'Is it post-quantum?'), el('div', 'answer ' + a, a === 'yes' ? 'YES' : a === 'no' ? 'NO' : "CAN'T TELL"), el('div', 'dom', r.host), el('p', null, r.verdict.sentence));
+  out.append(v);
+
+  // 2. what to change
+  const rc = el('div', 'card'); rc.append(el('p', 'eyebrow', 'What to change'));
+  if (a === 'yes') {
+    rc.append(el('h2', null, 'Nothing to change for the key exchange.'), el('p', 'muted', 'Certificates and signing keys are still classical almost everywhere, and public post-quantum certificates are not available yet. Open Details to see yours and plan ahead.'));
+  } else {
+    rc.append(el('h2', null, r.recipe.title + (r.recipe.verified ? '' : ' (not fully verified)')), el('p', 'muted', r.recipe.summary));
+    const ol = el('ol'); for (const s of r.recipe.steps) ol.append(el('li', null, s)); rc.append(ol);
+    for (const s of r.recipe.sources) { const p = el('div', 'src'), l = el('a', null, s.title); l.href = s.url; l.rel = 'noopener noreferrer'; p.append('Source: ', l, ' (read ' + s.checked + ')'); rc.append(p); }
+  }
+  out.append(rc);
+
+  // 3. details, collapsed: every number and technical finding
+  const dc = el('details', 'card'); dc.append(el('summary', null, 'Details'));
+  dc.append(el('p', 'sub', 'Findings, most urgent first'));
   for (const f of r.findings) {
     const d = el('div', 'f'), t = el('div');
     t.append(el('span', 'tag ' + f.urgency, f.urgency === 'plan' ? 'plan ahead' : f.urgency), el('strong', null, f.title));
-    d.append(t, el('p', null, f.detail)); fc.append(d);
+    d.append(t, el('p', 'muted', f.detail)); dc.append(d);
   }
-  if (!r.findings.length) fc.append(el('p', 'muted', 'Nothing to flag.'));
-  out.append(fc);
-
-  const rc = el('div', 'card'); rc.append(el('p', 'eyebrow', 'What to change'), el('h2', null, r.recipe.title + (r.recipe.verified ? '' : ' (not fully verified)')), el('p', 'muted', r.recipe.summary));
-  const ol = el('ol'); for (const s of r.recipe.steps) ol.append(el('li', null, s)); rc.append(ol);
-  for (const s of r.recipe.sources) { const p = el('div', 'src'), a = el('a', null, s.title); a.href = s.url; a.rel = 'noopener noreferrer'; p.append('Source: ', a, ' (read ' + s.checked + ')'); rc.append(p); }
-  out.append(rc);
-
-  const dc = el('details', 'card'); dc.append(el('summary', null, 'Details'));
+  if (!r.findings.length) dc.append(el('p', 'muted', 'Nothing to flag.'));
+  dc.append(el('p', 'sub', 'Connection'));
+  dc.append(el('p', 'src', 'Key-exchange grade ' + r.grade.grade + ' (' + r.grade.label + '). ' + r.grade.why));
   dc.append(el('p', 'src', 'TLS 1.3: ' + (r.tls.tls13 ? 'yes' : 'no') + '. TLS 1.2: ' + (r.tls.tls12 ? 'yes' : 'no') + '.'));
   dc.append(el('p', 'src', 'Key-exchange groups, each offered on its own: ' + Object.entries(r.tls.groups).map(([k, v]) => k + ' ' + v.status).join('; ') + '.'));
+  dc.append(el('p', 'sub', 'Certificates and signing keys'));
   for (const c of r.certificates.slice(0, 3)) dc.append(el('p', 'src', 'Certificate: ' + (c.subject || 'unnamed') + ', ' + c.keyType + (c.keyDetail ? ' ' + c.keyDetail : '') + ', expires ' + c.notAfter + '.'));
+  if (!r.certificates.length) dc.append(el('p', 'src', 'No certificate was read.'));
   if (r.signingKeys.found) dc.append(el('p', 'src', 'Published signing algorithms: ' + r.signingKeys.algs.join(', ') + '.'));
-  dc.append(el('p', 'src', 'Not checked: ' + r.notChecked.join('; ') + '. ' + r.ms + ' ms.'));
+  dc.append(el('p', 'sub', 'Stack and scope'));
+  dc.append(el('p', 'src', 'Detected: ' + r.stack.name + (r.stack.evidence ? ' (' + r.stack.evidence + ')' : '') + '.'));
+  dc.append(el('p', 'src', 'Not checked: ' + r.notChecked.join('; ') + '. Took ' + r.ms + ' ms.'));
   out.append(dc);
 
-  out.append(el('p', 'limits', 'The grade covers key exchange only. Checked from one location, port 443, and it cannot see behind a CDN. Domains you check are not logged.'));
+  out.append(el('p', 'limits', 'The answer covers key exchange only. Checked from one location on port 443; it cannot see behind a CDN. Domains you check are not logged.'));
 }
 
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const host = $('host').value.trim(); if (!host) return;
-  main.classList.add('has-result');
+  hero.classList.add('has-result');
   $('go').disabled = true; out.replaceChildren(el('p', 'muted', 'Checking ' + host + ' ...'));
   const noServer = () => {
     out.replaceChildren(el('p', 'err', 'This page has no checker behind it.'));

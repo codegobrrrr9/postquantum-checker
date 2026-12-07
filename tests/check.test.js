@@ -14,6 +14,7 @@ test('hybrid-capable server: grade A, hybrid group accepted', { skip: !pq && 'th
     const r = await run(s.port);
     assert.equal(r.ok, true);
     assert.equal(r.grade.grade, 'A');
+    assert.equal(r.verdict.answer, 'yes');
     assert.ok(r.tls.hybrid.includes('X25519MLKEM768'));
     assert.equal(r.tls.groups.X25519.status, 'accepted');
     assert.equal(r.tls.groups.SecP384r1MLKEM1024.status, 'rejected');
@@ -25,6 +26,7 @@ test('classical-only server: grade B, urgent finding, nothing hybrid', { skip: !
   try {
     const r = await run(s.port);
     assert.equal(r.grade.grade, 'B');
+    assert.equal(r.verdict.answer, 'no');
     assert.deepEqual(r.tls.hybrid, []);
     assert.equal(r.findings[0].id, 'no-pq-kex');
     assert.equal(r.findings[0].urgency, 'urgent');
@@ -38,7 +40,7 @@ test('TLS 1.2-only server: grade C, no-tls13 finding', async () => {
     const r = await run(s.port);
     assert.equal(r.tls.tls13, false);
     assert.equal(r.tls.tls12, true);
-    if (pq) { assert.equal(r.grade.grade, 'C'); assert.equal(r.findings[0].id, 'no-tls13'); }
+    if (pq) { assert.equal(r.grade.grade, 'C'); assert.equal(r.verdict.answer, 'no'); assert.equal(r.findings[0].id, 'no-tls13'); }
     else assert.equal(r.grade.grade, 'not-checked');
   } finally { await s.close(); }
 });
@@ -60,6 +62,7 @@ test('middlebox that resets large ClientHellos: marked fragile', { skip: !pq && 
     assert.equal(r.tls.fragile, true);
     assert.equal(r.grade.grade, 'not-checked');
     assert.equal(r.grade.label, 'inconclusive');
+    assert.equal(r.verdict.answer, 'unknown', 'a reset is never a NO');
     assert.ok(!r.findings.some(f => f.id === 'no-pq-kex'), 'a reset is not a negative');
     assert.equal(r.tls.groups.X25519MLKEM768.status, 'broken');
     assert.equal(r.tls.groups.X25519.status, 'accepted');
@@ -126,6 +129,6 @@ test('stack fingerprint picks the matching recipe', async () => {
 test('server that is not TLS at all: grade D, no crash', async () => {
   const { counter } = await import('./emulator.js');
   const c = await counter();
-  try { const r = await run(c.port); assert.equal(r.ok, true); assert.equal(r.grade.grade, 'D'); }
+  try { const r = await run(c.port); assert.equal(r.ok, true); assert.equal(r.grade.grade, 'D'); assert.equal(r.verdict.answer, 'unknown'); }
   finally { await c.close(); }
 });

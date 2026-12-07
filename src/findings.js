@@ -13,6 +13,16 @@ export function grade(tls) {
   return { grade: 'C', label: 'old TLS', why: 'TLS 1.3 was not negotiated, so no post-quantum key exchange is possible.' };
 }
 
+// The plain-language answer shown first. 'unknown' is never folded into 'no' (rule 1). It speaks about the key exchange only (rule 9).
+export function verdict(g) {
+  switch (g.grade) {
+    case 'A': return { answer: 'yes', sentence: 'The connection to this domain uses a post-quantum key exchange, so recorded traffic is protected against future quantum computers. This covers the key exchange only.' };
+    case 'B': return { answer: 'no', sentence: 'Only classical key exchange is accepted, so traffic recorded today could be decrypted later by a future quantum computer.' };
+    case 'C': return { answer: 'no', sentence: 'This domain does not offer TLS 1.3, so a post-quantum key exchange is not possible yet.' };
+    default: return { answer: 'unknown', sentence: g.why };
+  }
+}
+
 export function findings({ tls, cert, jwks }) {
   const out = [];
   const add = (urgency, id, title, detail) => out.push({ urgency, id, title, detail });
