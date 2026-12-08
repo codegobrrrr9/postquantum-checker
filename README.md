@@ -1,5 +1,7 @@
 # postquantum-checker
 
+![The checker answering YES for wordpress.com: a big yes or no first, then what to change, then collapsed details](docs/screenshot.png)
+
 A free post-quantum checkup for a domain. It tells you whether the site negotiates a post-quantum key exchange, what its certificates and published signing keys look like, and **what to change next for the stack it runs on**.
 
 ```
