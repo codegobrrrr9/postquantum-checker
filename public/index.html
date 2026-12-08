@@ -18,10 +18,10 @@ code{font:.9em var(--mono);background:var(--tint);padding:1px 5px;border-radius:
 
 /* nav */
 nav{position:sticky;top:0;z-index:10;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,40px);background:rgba(243,245,247,.82);backdrop-filter:blur(8px)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:1.05rem;letter-spacing:-.2px}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:1.05rem;letter-spacing:-.2px}
 .brand svg{width:30px;height:30px}
 .links{display:flex;gap:6px}
-.links a{color:var(--muted);text-decoration:none;font-size:.92rem;padding:8px 12px;border-radius:9px}
+.links a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:.92rem;padding:8px 12px;border-radius:9px}
 .links a:hover{color:var(--p1);background:var(--tint)}
 
 /* hero */
@@ -42,6 +42,11 @@ input::placeholder{color:var(--faint)}
 .btn svg{width:18px;height:18px;fill:currentColor}
 .hint{margin:14px 0 0;text-align:right;font:11.5px var(--mono);color:var(--faint)}
 kbd{font:11px var(--mono);padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card);color:var(--muted)}
+.scroll{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:56px;color:var(--faint);text-decoration:none;font:11.5px var(--mono);letter-spacing:1.4px;text-transform:uppercase}
+.scroll:hover{color:var(--p1)}
+.scroll svg{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.hero.has-result .scroll{display:none}
 .gh-fixed{position:fixed;right:22px;bottom:20px;z-index:9}
 
 /* result */
@@ -104,10 +109,10 @@ footer{position:relative;z-index:1;margin-top:88px;border-top:1px solid var(--li
 }
 @media (max-width:480px){
   .brand span{font-size:.95rem}
-  .links a:nth-child(3){display:none}
+  .links a:nth-child(2){display:none}
   label.bar{padding-left:14px;gap:8px}.btn{padding:0 14px}input{font-size:16px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.scroll svg{animation:none}html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -135,6 +140,7 @@ footer{position:relative;z-index:1;margin-top:88px;border-top:1px solid var(--li
       <p class="hint">Press <kbd>/</kbd> to search</p>
     </form>
     <div id="out" aria-live="polite"></div>
+    <a class="scroll" href="#about">Scroll to find out more<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg></a>
   </div>
 
   <section class="info" id="about">
